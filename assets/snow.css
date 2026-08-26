@@ -1,0 +1,59 @@
+#snow {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* base */
+.particle {
+  position: absolute;
+  top: -10px;
+  animation-name: fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+/* snow */
+.particle.snow {
+  width: 8px;
+  height: 8px;
+  background: white;
+  border-radius: 50%;
+}
+
+/* rain */
+.particle.rain {
+  width: 2px;
+  height: 15px;
+  background: rgba(255, 255, 255, .6);
+}
+
+/* flower */
+/* flower */
+.particle.flower {
+  width: 20px;
+  height: 20px;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-color: transparent;
+  border-radius: 0;
+}
+
+.particle.flower.dao {
+  background-image: url('images/hoadao.png');
+}
+
+.particle.flower.mai {
+  background-image: url('images/hoamai.png');
+}
+
+@keyframes fall {
+  0% {
+    transform: translateY(-10vh) rotate(0deg);
+  }
+
+  100% {
+    transform: translateY(110vh) rotate(360deg);
+  }
+}
