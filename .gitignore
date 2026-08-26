@@ -1,0 +1,16 @@
+# Skills & AI Orchestration infrastructure
+.agents/
+.ai/
+gemini-and-chatgpt/
+
+# Python & Caches
+__pycache__/
+*.pyc
+.pytest_cache/
+*.pma
+*.dat
+*.log
+*.jsonl
+
+# AWF brain memory — keep static knowledge, ignore local session state
+.brain/session.json
