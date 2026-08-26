@@ -1,4 +1,4 @@
-﻿# Skills & AI Orchestration infrastructure
+# Skills & AI Orchestration infrastructure
 .agents/
 .ai/
 gemini-and-chatgpt/
@@ -12,3 +12,5 @@ __pycache__/
 *.log
 *.jsonl
 
+# AWF brain memory — keep static knowledge, ignore local session state
+.brain/session.json

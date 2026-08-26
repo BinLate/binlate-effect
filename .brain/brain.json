@@ -1,0 +1,86 @@
+{
+  "meta": {
+    "schema_version": "1.1.0",
+    "awf_version": "4.0.2",
+    "last_updated": "2026-08-26T23:08:00+07:00"
+  },
+  "project": {
+    "name": "Binlate Effects",
+    "type": "WordPress plugin",
+    "version": "2.0.2",
+    "status": "stable — audit 2026-08-26 resolved (C1 + W1-W6 + S5)",
+    "repo": "https://github.com/BinLate/binlate-effect",
+    "main_branch": "master",
+    "description": "Snow / Rain / Flower falling effects, Tet decorations, fireworks, and audio for WordPress sites."
+  },
+  "tech_stack": {
+    "backend": {
+      "language": "PHP 7.4+",
+      "platform": "WordPress 5.8+ (Settings API, wp_enqueue_script, wp_localize_script)",
+      "entry_file": "binlate.effect.php"
+    },
+    "frontend": {
+      "language": "Vanilla JS (ES5)",
+      "libraries": [
+        "jQuery (only snow2.js depends on it, enqueued with array('jquery'))",
+        "snow2.js — Zachary Johnson's Winternet snow (vendored, attribution kept)",
+        "snow3.js — Scott Schiller's DHTML Snowstorm 1.44 (vendored, BSD, attribution kept)"
+      ],
+      "css": "assets/snow.css (Snow 1 / rain / flower particles only)"
+    },
+    "database": {
+      "note": "No custom tables. Single wp_options row: binlate_effect_options (deleted by uninstall.php)."
+    },
+    "build": {
+      "note": "No npm/composer/webpack. Files are deployed as-is (zip the repo root as plugin folder)."
+    }
+  },
+  "options_schema": {
+    "option_name": "binlate_effect_options",
+    "settings_group": "binlate_effect_group",
+    "fields": {
+      "enabled": "1|0 — master switch, disables everything when off",
+      "enable_falling": "1|0 — falling effects group",
+      "enable_decorations": "1|0 — Tet decorations group",
+      "count": "int 20-200 — particle density (clamped server-side AND in each JS engine)",
+      "effect": "snow|snow2|snow3|rain|flower",
+      "wind": "1|0 — mouse-follow wind (all engines)",
+      "couplet_style": "hidden|style_1..style_6 — side couplet images",
+      "bottom_style": "none|bottom_1|bottom_2 — footer decoration",
+      "enable_firework": "1|0 — canvas fireworks",
+      "enable_audio_firework": "1|0 — phao-hoa.mp3",
+      "enable_audio_tet": "1|0 — nhac-tet.mp3 (loop)"
+    }
+  },
+  "features": [
+    { "id": "falling", "name": "Falling effects", "details": "5 engines: snow (own CSS/JS), snow2 (jQuery), snow3 (Snowstorm), rain, flower (hoadao/hoamai PNGs). Mobile clamp <=60/64 particles. prefers-reduced-motion respected." },
+    { "id": "decorations", "name": "Tet decorations", "details": "6 couplet styles + 2 bottom styles, fixed positioning, hidden <=1024px (couplets) / <=768px (bottom)." },
+    { "id": "fireworks", "name": "Fireworks canvas", "details": "assets/fireworks.js, spawn chance reduced on narrow viewports, pauses on tab hidden." },
+    { "id": "audio", "name": "Audio", "details": "Play-on-first-gesture (autoplay policy compliant), mute/unmute floating button, Space/Enter ignored inside form fields." },
+    { "id": "admin", "name": "Admin UI", "details": "Settings > Binlate Effects, switch-style toggles, admin.js syncs disabled state of dependent groups." }
+  ],
+  "knowledge_items": {
+    "patterns": [
+      "WordPress Settings API: register_setting with sanitize_callback; settings_fields() handles nonce/CSRF automatically.",
+      "Hidden input (value=0) placed BEFORE each checkbox so unchecked state is still submitted.",
+      "Pass config to JS via wp_localize_script: ANN_EFFECT (snow1/rain/flower), BINLATE_SNOW2, BINLATE_SNOW3, BINLATE_AUDIO.",
+      "Defense-in-depth clamping: particle count clamped in PHP sanitizer AND again inside every JS engine.",
+      "Audio must start from a user gesture (click/keydown) — browsers block autoplay; keep a visible mute button with aria-pressed."
+    ],
+    "gotchas": [
+      "C1 (fixed 2.0.2): HTML form inputs with disabled=true are NOT submitted. admin.js disables whole groups when a master switch is off, so the sanitizer must fall back to get_option() (saved values), NOT defaults, for missing keys — otherwise saved config is silently wiped.",
+      "jQuery core cannot animate CSS transforms — the old $.animate({rotate}) in snow2 was dead code (removed in W6).",
+      "snow3 vendored library leaked window.snowStorm global — renamed to window.binlateSnowstorm (W5).",
+      "One requestAnimationFrame per particle (200 particles = 200 rAF/frame) is wasteful — snow.js uses a single shared drift loop (W4).",
+      "setInterval keeps waking the CPU even when the tab is hidden — snow2 clears/restarts its interval on visibilitychange (W6).",
+      "Audio files lived in assets/images/ causing maintenance confusion — moved to assets/audio/ (W2). Keep media type matching its folder."
+    ],
+    "conventions": [
+      "Text domain: binlate-effect; UI strings are Vietnamese with __()/esc_html__().",
+      "All user-controlled values allowlisted (effect/couplet_style/bottom_style) or clamped (count 20-200); widths cast with absint; output escaped with esc_url/esc_html/esc_attr.",
+      "Vendored JS keeps original license headers and attribution (F8).",
+      "Version constant BINLATE_EFFECT_VERSION must match plugin header + CHANGELOG.md.",
+      "Accessibility: prefers-reduced-motion honored in all engines; focus outline + aria-pressed on mute button."
+    ]
+  }
+}
