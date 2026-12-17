@@ -21,8 +21,14 @@ document.addEventListener('DOMContentLoaded', function () {
     var fallingOn = masterOn && (!fallingCheckbox || fallingCheckbox.checked);
     var decorationsOn = masterOn && (!decorationsCheckbox || decorationsCheckbox.checked);
 
-    if (fallingCheckbox) fallingCheckbox.disabled = !masterOn;
-    if (decorationsCheckbox) decorationsCheckbox.disabled = !masterOn;
+    [fallingCheckbox, decorationsCheckbox].filter(Boolean).forEach(function (el) {
+      el.disabled = !masterOn;
+      // The unchecked fallback must be omitted with its disabled checkbox.
+      var hidden = el.previousElementSibling;
+      if (hidden && hidden.type === 'hidden' && hidden.name === el.name) {
+        hidden.disabled = !masterOn;
+      }
+    });
 
     if (fallingTable) {
       fallingTable.classList.toggle('is-disabled', !fallingOn);

@@ -3,7 +3,7 @@
  * Plugin Name: Binlate Effects
  * Description: Snow / Rain / Flower falling effects, Tet decorations, Fireworks, and Audio.
  * Author: Bin.Late
- * Version: 2.0.2
+ * Version: 2.0.3
  * Requires at least: 5.8
  * Requires PHP: 7.4
  * Text Domain: binlate-effect
@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'BINLATE_EFFECT_VERSION', '2.0.2' );
+define( 'BINLATE_EFFECT_VERSION', '2.0.3' );
 define( 'BINLATE_EFFECT_URL', plugin_dir_url( __FILE__ ) );
 define( 'BINLATE_EFFECT_PATH', plugin_dir_path( __FILE__ ) );
 
@@ -174,7 +174,7 @@ function binlate_effect_default_options() {
  * @return array
  */
 function binlate_effect_get_options() {
-	return wp_parse_args( get_option( 'binlate_effect_options', array() ), binlate_effect_default_options() );
+	return binlate_effect_normalize_options( get_option( 'binlate_effect_options', array() ), binlate_effect_default_options() );
 }
 
 /* =========================
@@ -207,10 +207,18 @@ add_action( 'admin_init', 'binlate_register_effect_settings' );
  * @return array
  */
 function binlate_sanitize_effect_options( $input ) {
-	$defaults = binlate_effect_default_options();
-	$existing = get_option( 'binlate_effect_options', array() );
-	$base     = wp_parse_args( is_array( $existing ) ? $existing : array(), $defaults );
-	$input    = (array) $input;
+	return binlate_effect_normalize_options( $input, binlate_effect_get_options() );
+}
+
+/**
+ * Validate known fields against a normalized fallback without writing options.
+ *
+ * @param mixed $input Raw options.
+ * @param array $base  Valid fallback options.
+ * @return array
+ */
+function binlate_effect_normalize_options( $input, $base ) {
+	$input    = is_array( $input ) ? $input : array();
 	$output   = array();
 
 	$checkboxes = array(
@@ -230,24 +238,26 @@ function binlate_sanitize_effect_options( $input ) {
 			$output[ $cb ] = ! empty( $base[ $cb ] ) ? 1 : 0;
 			continue;
 		}
-		$output[ $cb ] = ( ! empty( $input[ $cb ] ) ) ? 1 : 0;
+		$output[ $cb ] = in_array( $input[ $cb ], array( 0, 1, '0', '1', false, true ), true )
+			? (int) $input[ $cb ]
+			: $base[ $cb ];
 	}
 
-	$output['count'] = isset( $input['count'] )
+	$output['count'] = isset( $input['count'] ) && is_numeric( $input['count'] )
 		? binlate_effect_clamp_count( $input['count'] )
 		: $base['count'];
 
-	$effect = isset( $input['effect'] ) ? sanitize_text_field( $input['effect'] ) : $base['effect'];
+	$effect = isset( $input['effect'] ) ? $input['effect'] : $base['effect'];
 	$output['effect'] = in_array( $effect, binlate_effect_allowed_effects(), true )
 		? $effect
 		: $base['effect'];
 
-	$couplet = isset( $input['couplet_style'] ) ? sanitize_text_field( $input['couplet_style'] ) : $base['couplet_style'];
+	$couplet = isset( $input['couplet_style'] ) ? $input['couplet_style'] : $base['couplet_style'];
 	$output['couplet_style'] = in_array( $couplet, binlate_effect_allowed_couplet_styles(), true )
 		? $couplet
 		: $base['couplet_style'];
 
-	$bottom = isset( $input['bottom_style'] ) ? sanitize_text_field( $input['bottom_style'] ) : $base['bottom_style'];
+	$bottom = isset( $input['bottom_style'] ) ? $input['bottom_style'] : $base['bottom_style'];
 	$output['bottom_style'] = in_array( $bottom, binlate_effect_allowed_bottom_styles(), true )
 		? $bottom
 		: $base['bottom_style'];

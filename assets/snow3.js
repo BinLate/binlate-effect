@@ -59,7 +59,7 @@ var binlateSnowstorm = (function (window, document) {
             this.flakesMaxActive = Math.max(16, Math.floor(_count / 2));
         }
         if (typeof _be.wind !== 'undefined') {
-            this.followMouse = !!_be.wind;
+            this.followMouse = _be.wind === true || String(_be.wind) === '1';
         }
     }
 
@@ -403,6 +403,8 @@ var binlateSnowstorm = (function (window, document) {
         this.o.style.height = storm.flakeHeight + 'px';
         this.o.style.fontFamily = 'arial,verdana';
         this.o.style.cursor = 'default';
+        this.o.style.pointerEvents = 'none';
+        this.o.setAttribute('aria-hidden', 'true');
         this.o.style.overflow = 'hidden';
         this.o.style.fontWeight = 'normal';
         this.o.style.zIndex = storm.zIndex;
@@ -685,4 +687,4 @@ var binlateSnowstorm = (function (window, document) {
 
     return this;
 
-}(window, document));
+}).call({}, window, document);
