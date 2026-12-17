@@ -1,5 +1,16 @@
 # Changelog — Binlate Effects
 
+## 2.0.3 — 2026-12-17
+
+- Preserve enabled subgroup settings when saving with the master switch off.
+- Parse WordPress-localized wind flags correctly in all three snow engines.
+- Isolate Snowstorm state from `window`, preserving native browser APIs.
+- Prevent Snow 2 / Snow 3 decorations from intercepting clicks or entering the accessibility tree.
+- Enforce Snow 1's configured particle ceiling; suspend spawning while hidden. Avoid starting Snow 2's interval in a hidden tab.
+- Normalize malformed stored/submitted options against valid fallbacks without modifying data on read.
+- Remove dead comments; exclude development files and local caches from Git release archives.
+- Add PHP and browser regression checks, installation instructions and a current audit report.
+
 ## 2.0.2 — 2026-08-26
 
 Audit fixes (`docs/reports/audit_2026-08-26.md`):

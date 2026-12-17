@@ -1,0 +1,9 @@
+# Keep development tooling and audit history out of installable archives.
+/.agents export-ignore
+/.ai export-ignore
+/.brain export-ignore
+/tests export-ignore
+/docs export-ignore
+/AGENTS.md export-ignore
+/.gitignore export-ignore
+/.gitattributes export-ignore

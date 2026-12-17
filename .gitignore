@@ -14,3 +14,10 @@ __pycache__/
 
 # AWF brain memory — keep static knowledge, ignore local session state
 .brain/session.json
+
+# Local dependencies and secrets
+.env
+.env.*
+!.env.example
+node_modules/
+vendor/

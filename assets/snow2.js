@@ -24,7 +24,7 @@
     if (window.innerWidth < 768) {
         absMax = Math.min(absMax, 60);
     }
-    var windEnabled = !!cfg.wind;
+    var windEnabled = cfg.wind === true || String(cfg.wind) === '1';
     var flakeCount = 0;
     var paused = document.hidden;
     var moveTimer = null;
@@ -69,14 +69,6 @@
             textShadowSupport = false;
         }
 
-        /* Should work in Windows 7 /*
-        if (/windows/i.test(navigator.userAgent))
-        {
-            snowflakes = ['*']; // Windows sucks and doesn't have Unicode chars installed
-            //snowflakes = ['T']; //No FF support for Wingdings
-        }
-        */
-
         // FF seems to just be able to handle like 50... 25 with rotation
         // Safari seems fine with 150+... 75 with rotation
         var i = Math.min(50, Math.max(10, Math.floor(absMax / 3)));
@@ -85,7 +77,7 @@
         }
 
         prevTime = new Date().getTime();
-        moveTimer = setInterval(move, 50);
+        if (!paused) moveTimer = setInterval(move, 50);
     }
 
     function addFlake(initial) {
@@ -126,7 +118,7 @@
             }
         ];
 
-        var $nowflake = $('<span class="winternetz">' + snowflakes[Math.floor(Math.random() * snowflakes.length)] + '</span>').css(
+        var $nowflake = $('<span class="winternetz" aria-hidden="true">' + snowflakes[Math.floor(Math.random() * snowflakes.length)] + '</span>').css(
             {
                 /*fontFamily: 'Wingdings',*/
                 color: '#eee',
@@ -138,6 +130,7 @@
                 margin: '0',
                 padding: '0',
                 textAlign: 'left',
+                pointerEvents: 'none',
                 zIndex: 9999
             }
         );

@@ -25,14 +25,21 @@
   }
 
   var effect = config.effect;
-  var enableWind = !!config.wind;
+  var enableWind = config.wind === true || String(config.wind) === '1';
   var windX = 0;
   var paused = document.hidden;
   var windParticles = []; // elements with a wind offset to apply
   var rafId = null;
+  var spawnTimer = null;
 
   document.addEventListener('visibilitychange', function () {
     paused = document.hidden;
+    if (paused) {
+      clearInterval(spawnTimer);
+      spawnTimer = null;
+    } else if (spawnTimer === null) {
+      spawnTimer = setInterval(createParticle, 10000 / count);
+    }
     if (enableWind) {
       if (paused && rafId !== null) {
         cancelAnimationFrame(rafId);
@@ -70,7 +77,7 @@
   }
 
   function createParticle() {
-    if (paused) return;
+    if (paused || container.children.length >= count) return;
 
     var el = document.createElement('div');
     el.className = 'particle ' + effect;
@@ -106,5 +113,5 @@
     setTimeout(createParticle, Math.random() * 5000);
   }
 
-  setInterval(createParticle, 10000 / count);
+  if (!paused) spawnTimer = setInterval(createParticle, 10000 / count);
 })();
